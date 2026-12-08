@@ -38,6 +38,11 @@ replace src/common.rs 'pub async fn do_check_software_update() -> hbb_common::Re
         return Ok(());
     }'
 
+# Install: the copied main exe keeps its build name (e.g. Fernwartung-Admin.exe), but the
+# service, shortcuts and config import use <APP_NAME>.exe. Upgrades already rename it;
+# do the same on a fresh install, before the config import and the service start.
+replace src/platform/windows.rs 'import_config = get_import_config(&exe),' 'import_config = format!("{}\n{}", rename_exe_cmd(&src_exe, &path)?, get_import_config(&exe)),'
+
 # No "set up your own server" hint: the own server is built in
 replace flutter/lib/desktop/pages/connection_page.dart 'if (!isIncomingOnly) setupServerWidget(),' '// if (!isIncomingOnly) setupServerWidget(),'
 
